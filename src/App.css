@@ -1,0 +1,13 @@
+#root {
+    --tan: #f1ddbf;
+    --dark-blue: #525e75;
+    --murky-green: #78938a;
+    --light-green: #92ba92;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background-color: white;
+}
