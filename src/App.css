@@ -1,4 +1,5 @@
 #root {
+    font-family: sans-serif;
     --tan: #f1ddbf;
     --dark-blue: #525e75;
     --murky-green: #78938a;
@@ -10,4 +11,112 @@ body {
     margin: 0;
     padding: 0;
     background-color: white;
+    font-family: sans-serif;
+}
+
+/*Mobile stuff*/
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    #root {
+        overflow-x: hidden;
+    }
+
+    /* main layout stack vertically */
+    .app-container {
+        flex-direction: column !important;
+        overflow-x: hidden;
+    }
+
+    /* sidebar full width and adjust layout */
+    .sidebar {
+        width: 100% !important;
+        height: auto !important;
+        position: relative !important;
+        padding: 20px !important;
+        box-sizing: border-box;
+    }
+
+    /* center the VideoStar title */
+    .sidebar h3 {
+        width: 100%;
+        text-align: center;
+        margin: 0 0 20px 0;
+    }
+
+    /* search bar shoudl be full width on mobile */
+    .search-container {
+        width: 100% !important;
+        margin-bottom: 15px;
+    }
+
+    /* filter section, options should stack vertically */
+    .filter-section {
+        width: 100% !important;
+        padding: 0 !important;
+        margin-bottom: 15px;
+    }
+
+    .filter-section h4 {
+        text-align: center;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .filter-section form {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px;
+    }
+
+    /* hide the hr on mobile not needed */
+    .sidebar hr {
+        display: none !important;
+    }
+
+    /* sort section, make full width and centered */
+    .sort-container {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .sort-container h4 {
+        text-align: center;
+        width: 100%;
+    }
+    /* only want direct children of the sort container*/
+    .sort-container > div {
+        width: 100% !important;
+    }
+
+    /* adjust the video "grid" */
+    .videos-container {
+        justify-content: center !important;
+        padding: 10px !important;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* make video cards more responsive */
+    .video-card {
+        width: 100% !important;
+        max-width: 350px;
+        margin: 0 auto;
+    }
+
+    /* adjust cart width */
+    .cart-sidebar {
+        width: 100% !important;
+    }
+
+    .cart-button-container {
+        padding: 10px !important;
+    }
+
+    /*offset padding for mobile layout*/
+    .main-content {
+        padding: 20px 10px !important;
+    }
 }

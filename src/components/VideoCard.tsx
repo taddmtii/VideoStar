@@ -7,6 +7,10 @@ export interface VideoCardProps {
   size: number;
   price: number;
   url: string;
+  isFavorited?: boolean;
+  onToggleFavorite?: (video: VideoCardProps) => void;
+  onAddToCart?: (video: VideoCardProps) => void;
+  onPlay?: (video: VideoCardProps) => void;
 }
 
 export default function VideoCard({
@@ -18,29 +22,51 @@ export default function VideoCard({
   size,
   price,
   url,
+  isFavorited,
+  onToggleFavorite,
+  onAddToCart,
+  onPlay,
 }: VideoCardProps) {
   // Determine if thumbnail should be blurred. If video is paid and it is not purchased...
   const shouldBlur = !isFree && !isPurchased;
 
   function reformatDuration(duration: string) {
     // Expecting format: DD:HH:MM.SS
+    if (!duration) return "0:00";
     const splitDuration = duration.split(":");
     return `${splitDuration[2]}`;
   }
+
+  // this acts as a mock video object to pass to functions
+  const videoData: VideoCardProps = {
+    id,
+    name,
+    isFree,
+    isPurchased,
+    duration,
+    size,
+    price,
+    url,
+  };
 
   return (
     <>
       {/*Main Container*/}
       <div
+        className="video-card"
         style={{
           display: "flex",
           flexDirection: "column",
-          cursor: isPurchased ? "pointer" : "default",
+          cursor: isPurchased || isFree ? "pointer" : "default",
           height: "250px",
           width: "300px",
-
           border: "1px solid black",
         }}
+        onClick={() => (isFree || isPurchased) && onPlay?.(videoData)}
+        // play only if video is unlocked (free or purchased)
+        // if ((isFree || isPurchased) && onPlay) {
+        //   onPlay(videoData);
+        // }
       >
         {/*Thumbnail Container*/}
         <div
@@ -61,6 +87,7 @@ export default function VideoCard({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                display: "block", // because brave browser is so weird and this should just work for other browsers too
                 filter: shouldBlur ? "blur(8px)" : "none",
               }}
             ></video>
@@ -138,17 +165,46 @@ export default function VideoCard({
             </span>
             <div
               style={{
-                color: "black",
-                fontSize: "14px",
-                fontWeight: "bold",
+                gap: "5px",
                 padding: "10px",
-                height: "50%",
               }}
             >
-              {/*If the video is paid and/or not purchased, show a cart icon*/}
-              {shouldBlur || !isPurchased ? "🛒" : ""}
-              {/*You can only favorite free videos*/}
-              {isFree ? "💟" : ""}
+              {/*Cart button - show ONLY if video is paid and NOT purchased*/}
+              {shouldBlur && onAddToCart && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAddToCart(videoData);
+                  }}
+                  style={{
+                    fontSize: "20px",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  🛒
+                </button>
+              )}
+              {/*Favorite button should only show for free videos and change when user has already favorited it.*/}
+              {isFree && onToggleFavorite && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation(); // added this to not trigger parents onclick.
+                    onToggleFavorite(videoData);
+                  }}
+                  style={{
+                    fontSize: "20px",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  {isFavorited ? "💖" : "💟"}
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -5,12 +5,16 @@ interface RecommendationsProps {
   Video1: VideoCardProps;
   Video2: VideoCardProps;
   Video3: VideoCardProps;
+  onAddToCart: (video: VideoCardProps) => void;
+  onPlay: (video: VideoCardProps) => void;
 }
 
 export default function Recommendations({
   Video1,
   Video2,
   Video3,
+  onAddToCart,
+  onPlay,
 }: RecommendationsProps) {
   return (
     <>
@@ -22,7 +26,7 @@ export default function Recommendations({
           alignItems: "center",
         }}
       >
-        {/*Recommended Banner Container*/}
+        {/*recommended banner Container*/}
         <div
           style={{
             display: "flex",
@@ -44,9 +48,11 @@ export default function Recommendations({
             padding: "40px",
           }}
         >
-          <VideoCard {...Video1} />
-          <VideoCard {...Video2} />
-          <VideoCard {...Video3} />
+          <VideoCard {...Video1} onAddToCart={onAddToCart} onPlay={onPlay} />
+
+          <VideoCard {...Video2} onAddToCart={onAddToCart} onPlay={onPlay} />
+
+          <VideoCard {...Video3} onAddToCart={onAddToCart} onPlay={onPlay} />
         </div>
       </div>
     </>

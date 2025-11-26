@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 interface SidebarProps {
-  currentFilter: string;
-  setCurrentFilter: React.Dispatch<React.SetStateAction<string>>;
+  currentFilters: string[];
+  setCurrentFilters: React.Dispatch<React.SetStateAction<string[]>>;
   selectedSort: string;
   setSelectedSort: React.Dispatch<React.SetStateAction<string>>;
   searchQuery: string;
@@ -10,14 +10,15 @@ interface SidebarProps {
 }
 
 export default function Sidebar({
-  currentFilter,
-  setCurrentFilter,
+  currentFilters,
+  setCurrentFilters,
   selectedSort,
   setSelectedSort,
   searchQuery,
   setSearchQuery,
 }: SidebarProps) {
   const [dropDownOpen, setDropdownOpen] = useState(false);
+  const [localSearch, setLocalSearch] = useState("");
 
   const sortOptions = [
     { value: "Select sort option...", label: "Default" },
@@ -29,8 +30,20 @@ export default function Sidebar({
     { value: "paidtofree", label: "Paid to Free" },
   ];
 
-  function handleChange(event) {
-    setCurrentFilter(event.target.value);
+  function executeSearch() {
+    setSearchQuery(localSearch);
+  }
+
+  function handleFilterChange(filterValue: string) {
+    setCurrentFilters((prev) => {
+      if (prev.includes(filterValue)) {
+        // if filter already active, remove.
+        return prev.filter((f) => f !== filterValue);
+      } else {
+        // filter is not active, so add.
+        return [...prev, filterValue];
+      }
+    });
   }
 
   function toggleDropdown() {
@@ -46,6 +59,7 @@ export default function Sidebar({
     <>
       {/*Main Container*/}
       <div
+        className="sidebar"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -61,27 +75,35 @@ export default function Sidebar({
         <h3 style={{ display: "flex", color: "#F1DDBF" }}>VideoStar</h3>
         {/*Search bar*/}
         <div
+          className="search-container"
           style={{
             display: "flex",
             backgroundColor: "#92BA92",
             width: "250px",
             height: "50px",
             borderRadius: "5px",
+            alignItems: "center",
           }}
         >
-          <div
+          {/*Search icon (should be clickable and only search then, not on every rerender.) */}
+          <button
+            onClick={executeSearch}
             style={{
-              display: "flex",
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              fontSize: "20px",
               padding: "10px",
-              alignItems: "center",
+              color: "#F1DDBF",
             }}
           >
             🔍
-          </div>
+          </button>
+          {/*Serach input*/}
           <input
             type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
             style={{
               backgroundColor: "transparent",
               color: "#F1DDBF",
@@ -94,7 +116,7 @@ export default function Sidebar({
           ></input>
         </div>
         {/*Filter Section*/}
-        <div style={{ padding: "10px" }}>
+        <div className="filter-section" style={{ padding: "10px" }}>
           <h4
             style={{
               display: "flex",
@@ -107,7 +129,7 @@ export default function Sidebar({
             Filter
           </h4>
           <form>
-            <label
+            {/*<label
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -115,14 +137,14 @@ export default function Sidebar({
               }}
             >
               <input
-                type="radio"
+                type="checkbox"
                 name="filters"
                 value="AllVideos"
-                checked={currentFilter === "AllVideos"}
+                checked={currentFilters === "AllVideos"}
                 onChange={handleChange}
               ></input>
               All Videos
-            </label>
+            </label>*/}
             <label
               style={{
                 display: "flex",
@@ -131,11 +153,11 @@ export default function Sidebar({
               }}
             >
               <input
-                type="radio"
+                type="checkbox"
                 name="filters"
                 value="FreeVideos"
-                checked={currentFilter === "FreeVideos"}
-                onChange={handleChange}
+                checked={currentFilters.includes("FreeVideos")}
+                onChange={() => handleFilterChange("FreeVideos")}
               ></input>
               Free Videos
             </label>
@@ -147,11 +169,11 @@ export default function Sidebar({
               }}
             >
               <input
-                type="radio"
+                type="checkbox"
                 name="filters"
                 value="PaidVideos"
-                checked={currentFilter === "PaidVideos"}
-                onChange={handleChange}
+                checked={currentFilters.includes("PaidVideos")}
+                onChange={() => handleFilterChange("PaidVideos")}
               ></input>
               Paid Videos
             </label>
@@ -163,11 +185,11 @@ export default function Sidebar({
               }}
             >
               <input
-                type="radio"
+                type="checkbox"
                 name="filters"
                 value="Favorites"
-                checked={currentFilter === "Favorites"}
-                onChange={handleChange}
+                checked={currentFilters.includes("Favorites")}
+                onChange={() => handleFilterChange("Favorites")}
               ></input>
               Favorites
             </label>
@@ -182,7 +204,10 @@ export default function Sidebar({
           }}
         />
         {/*Sort By Section*/}
-        <div style={{ position: "relative", width: "250px" }}>
+        <div
+          className="sort-container"
+          style={{ position: "relative", width: "250px" }}
+        >
           <h4
             style={{
               display: "flex",

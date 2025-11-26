@@ -1,8 +1,17 @@
-import { useEffect, useState } from "react";
+/*
+VideoStar
+Tadd Trumbull II
+CPTR-456: Advanced Web Programming
+11/24/2025
+Last edit: Ensured mobile layout was completed and all features were working as intended.
+*/
+
+import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import Sidebar from "./components/Sidebar";
 import VideoCard, { type VideoCardProps } from "./components/VideoCard";
 import Recommendations from "./components/Recommendations";
+import Cart from "./components/Cart";
 
 function App() {
   const [videos, setVideos] = useState<VideoCardProps[]>([]);
@@ -11,7 +20,7 @@ function App() {
   const [cart, setCart] = useState<VideoCardProps[]>([]);
   const [showCart, setShowCart] = useState(false); // controls showing the cart.
   const [playingVideo, setPlayingVideo] = useState<VideoCardProps | null>(null);
-  const [currentFilter, setCurrentFilter] = useState("AllVideos");
+  const [currentFilters, setCurrentFilters] = useState<string[]>([]);
   const [selectedSort, setSelectedSort] = useState("Default");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -29,10 +38,6 @@ function App() {
   useEffect(() => {
     fetchVideos();
   }, []);
-
-  if (loading) {
-    return <div>Loading videos from dacoder.io...</div>;
-  }
 
   function getRandomUniqueVideos(videos: VideoCardProps[], count: number) {
     // Create copy of array, function returns number between -0.5 and 0.5. Slice takes first 3 (or whatever count is) items from the shuffled array.
@@ -75,6 +80,7 @@ function App() {
       }
       return prev;
     });
+    alert("Video has been added to your cart!");
   }
 
   function removeFromCart(id: number) {
@@ -84,28 +90,55 @@ function App() {
 
   // stores video object in state.
   function playVideo(video: VideoCardProps) {
+    console.log("Attempting to play video:", video.url);
     setPlayingVideo(video);
+  }
+
+  function checkout() {
+    // update videos to mark as purchased for those in the cart.
+    setVideos((prev) =>
+      prev.map((video) => {
+        const inCart = cart.find((c) => c.id === video.id);
+        if (inCart) {
+          return { ...video, isPurchased: true };
+        }
+        return video;
+      }),
+    );
+
+    // Clear cart ghere
+    setCart([]);
+
+    // Close cart.
+    setShowCart(false);
+
+    // alert user for confirmation.
+    alert("Purchase successful! Your videos are now unlocked.");
   }
   // -----------------------------------------------------------
 
-  const randomRecommendedVideos = videos.filter((video) => !video.isFree);
-  const [video1, video2, video3] = getRandomUniqueVideos(
-    randomRecommendedVideos,
-    3,
-  );
+  // useMemo caches the result of the function and only recalculates when the array we pass in changes.
+  const randomRecommendedVideos = useMemo(() => {
+    const paidVideos = videos.filter((video) => !video.isFree);
+    return getRandomUniqueVideos(paidVideos, 3);
+  }, [videos]); // when video array changes, then we recalcualte the random videos.
+
+  const [video1, video2, video3] = randomRecommendedVideos;
 
   // This is the array that changes and gets altered as you apply filters, sorts, search etc...
   let filteredVideos = [...videos];
 
   // FILTERS
-  if (currentFilter === "FreeVideos") {
-    filteredVideos = filteredVideos.filter((v) => v.isFree);
-  } else if (currentFilter === "PaidVideos") {
-    filteredVideos = filteredVideos.filter((v) => !v.isFree);
-  } else if (currentFilter === "Favorites") {
-    filteredVideos = filteredVideos.filter((v) =>
-      favorites.some((fav) => fav.id === v.id),
-    );
+  if (currentFilters.length > 0) {
+    filteredVideos = filteredVideos.filter((v) => {
+      const freeFilter = currentFilters.includes("FreeVideos") && v.isFree;
+      const paidFilter = currentFilters.includes("PaidVideos") && !v.isFree;
+      const favoritesFilter =
+        currentFilters.includes("Favorites") &&
+        favorites.some((fav) => fav.id === v.id);
+      // if video passes ANY of the filters, we want it to pass through.
+      return freeFilter || paidFilter || favoritesFilter;
+    });
   }
 
   // SEARCH
@@ -141,6 +174,7 @@ function App() {
     <>
       {/* Little header with a cart button */}
       <div
+        className="cart-button-container"
         style={{
           position: "fixed",
           top: 0,
@@ -160,18 +194,20 @@ function App() {
             cursor: "pointer",
           }}
         >
-          🛒 {cart.length > 0 && `(${cart.length})`}
+          🛒
         </button>
       </div>
+      {/*Main Container*/}
       <div
+        className="app-container"
         style={{
           display: "flex",
           width: "100%",
         }}
       >
         <Sidebar
-          currentFilter={currentFilter}
-          setCurrentFilter={setCurrentFilter}
+          currentFilters={currentFilters}
+          setCurrentFilters={setCurrentFilters}
           selectedSort={selectedSort}
           setSelectedSort={setSelectedSort}
           searchQuery={searchQuery}
@@ -179,6 +215,7 @@ function App() {
         />
         {/*Main Content | should stack vertically...*/}
         <div
+          className="main-content"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -188,6 +225,7 @@ function App() {
         >
           {/*Videos container*/}
           <div
+            className="videos-container"
             style={{
               display: "flex",
               flexWrap: "wrap",
@@ -196,7 +234,14 @@ function App() {
             }}
           >
             {filteredVideos.map((video) => (
-              <VideoCard key={video.id} {...video} />
+              <VideoCard
+                key={video.id}
+                {...video}
+                isFavorited={favorites.some((fav) => fav.id === video.id)}
+                onToggleFavorite={toggleFavorite}
+                onAddToCart={addToCart}
+                onPlay={playVideo}
+              />
             ))}
           </div>
           <div
@@ -206,10 +251,81 @@ function App() {
               alignItems: "center",
             }}
           >
-            <Recommendations Video1={video1} Video2={video2} Video3={video3} />
+            <Recommendations
+              Video1={video1}
+              Video2={video2}
+              Video3={video3}
+              onAddToCart={addToCart}
+              onPlay={playVideo}
+            />
           </div>
+          <Cart
+            isOpen={showCart}
+            onClose={() => setShowCart(false)}
+            cartItems={cart}
+            onRemove={removeFromCart}
+            onCheckout={checkout}
+          />
         </div>
       </div>
+
+      {/*Video Player itself*/}
+      {playingVideo != null && (
+        <>
+          {/*Overlay*/}
+          <div
+            onClick={() => setPlayingVideo(null)}
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100vw",
+              height: "100vh",
+              backgroundColor: "rgba(0,0,0,0.6)",
+              zIndex: 1000,
+            }}
+          />
+          {/*Video Player*/}
+          <div
+            style={{
+              position: "fixed",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "50vw",
+              maxWidth: "900px",
+              height: "50vh",
+              backgroundColor: "black",
+              zIndex: 1001,
+              borderRadius: "8px",
+              overflow: "hidden",
+            }}
+          >
+            <video
+              src={playingVideo.url}
+              crossOrigin="anonymous"
+              controls
+              autoPlay
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            />
+            <button
+              onClick={() => setPlayingVideo(null)}
+              style={{
+                position: "absolute",
+                top: "10px",
+                right: "10px",
+                fontSize: "24px",
+                color: "white",
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+              }}
+            >
+              ×
+            </button>
+          </div>
+        </>
+      )}
     </>
   );
 }
